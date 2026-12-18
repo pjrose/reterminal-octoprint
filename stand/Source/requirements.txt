@@ -1,3 +1,6 @@
 cadquery==2.7.0
 numpy==2.2.6
 trimesh==5.2.5
+scipy==1.15.3
+lxml>=5.2,<7
+networkx>=3.3,<4
