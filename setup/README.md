@@ -61,6 +61,8 @@ An inactive setup unit is normal after successful installation. On a fresh Seeed
 
 OctoPrint runs as `rt-octoprint` with serial access through `dialout`. Its data lives in `/var/lib/reterminal-octo/.octoprint`. Use OctoPrint's backup tool before updates. Restart the service only while the printer is idle. This setup gives the service no privileged OS shutdown command.
 
+For a desktop with no Layer1 window after renaming the Pi, or a shutdown command that fails under `NoNewPrivileges=yes`, use the [kiosk and power-off repair guide](../maintenance/README.md). It covers the local profile lock, a Wayland startup check and an optional polkit rule.
+
 To launch the screen manually, run `python3 /usr/local/sbin/reterminal-octo screen` from a terminal in the logged-in desktop session. Check for an existing kiosk or a disable marker first.
 
 To disable kiosk startup for the current desktop account, run

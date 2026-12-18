@@ -2,7 +2,7 @@
 
 A standalone print station for the original **5-inch CM4 reTerminal** and a USB-connected Prusa i3 MK3S series printer. The reTerminal runs OctoPrint locally, opens Layer1 on its touchscreen and sits on a 63° printed stand. The stand carries the Pi-side Arducam B0282 board so the camera can sit by the printer.
 
-[Install OctoPrint and Layer1](setup/README.md) · [Print and assemble the stand](stand/README.md) · [Set up display sleep](display/README.md)
+[Install OctoPrint and Layer1](setup/README.md) · [Print and assemble the stand](stand/README.md) · [Set up display sleep](display/README.md) · [Repair kiosk startup and shutdown](maintenance/README.md)
 
 ## Rev D · Aligned39
 
@@ -42,6 +42,8 @@ Use the [Rev C routing guide](stand/README.md#rev-c) for these two plates only.
 **The adapter link carries CSI. Never connect it to an HDMI display or video source.**
 
 Follow the [image build and pairing guide](setup/README.md). Configure the printer profile, camera stream and slicer connection separately. Disk images, printer backups, Wi-Fi credentials, API keys and client pairings stay local.
+
+If the reTerminal opens the desktop after a hostname change or **More → System → Shut Down** fails in Layer1, start with the [read-only checks](maintenance/README.md). The two repairs are independent and optional.
 
 ## Verification
 
