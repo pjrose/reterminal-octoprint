@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 938 307" width="938" height="307" font-family="Arial, sans-serif" fill="#182f3a" role="img" aria-labelledby="title desc">
+<title id="title">Rev C ribbon routing through the reTerminal rear shell</title>
+<desc id="desc">Cross sections of Direct60 and Direct51. The orange 15-pin ribbon leaves CSI0, curves through the rear case slit, and enters the adapter latch below the green circuit board.</desc>
+<g transform="translate(0 0)">
+<rect x="0" y="0" width="460" height="307" rx="10" fill="#f1f6f6"/>
+<text x="20" y="32" font-weight="700" font-size="22">Direct60</text>
+<text x="440" y="31" text-anchor="end" font-size="16" fill="#17665d">58.6 mm route</text>
+<text x="20" y="56" font-size="15" fill="#425d66">1.4 mm nominal slack</text>
+<text x="256.11" y="85" text-anchor="middle" font-size="14" fill="#0b795e">Leave slot empty</text>
+<path d="M256.11 120.43 V92" stroke="#0b795e" stroke-width="1.4"/>
+<rect x="179.1" y="238.75" width="209.10" height="2.04" fill="#0b795e"/>
+<rect x="180.63" y="193.36" width="47.33" height="45.39" fill="#384e58"/>
+<rect x="236.73" y="186.22" width="151.47" height="7.65" fill="#a8b8bf"/>
+<rect x="250.14" y="193.87" width="4.80" height="12.24" fill="#a8b8bf"/>
+<rect x="171.45" y="175" width="29.58" height="9.18" fill="#a8b8bf"/>
+<rect x="208.68" y="175" width="179.52" height="9.18" fill="#a8b8bf"/>
+<rect x="358.31" y="229.06" width="30.09" height="9.79" fill="#384e58"/>
+<rect x="42.93" y="115.33" width="207.32" height="8.16" fill="#0b795e"/>
+<rect x="261.98" y="115.33" width="112.45" height="8.16" fill="#0b795e"/>
+<rect x="142.63" y="123.49" width="29.84" height="14.03" fill="#384e58"/>
+<rect x="35.79" y="123.49" width="62.22" height="32.64" fill="#dbd3c0"/>
+<text x="66.9" y="143.89" font-weight="700" text-anchor="middle" font-size="13">HDMI</text>
+<path d="M383.81 234.16 H302.52 C276 234.16 260.7 218.2 247.44 206.52 C241.83 201.58 232.65 202.69 232.65 196.16 A7.395 7.395 0 0 0 225.25 188.77 H211.74 A6.885 6.885 0 0 1 204.85 181.88 V144.35 A15.299999999999999 15.299999999999999 0 0 0 189.55 129.05 H152.07" fill="none" stroke="#df591c" stroke-width="3.5" stroke-linecap="round"/>
+<text x="204.29" y="220.9" text-anchor="middle" fill="#fff" font-size="13">GPIO</text>
+<text x="395.85" y="236.2" font-size="13">CSI0</text>
+<text x="20" y="282" font-size="14" fill="#425d66">Board seat 10.10 mm</text>
+<text x="440" y="282" text-anchor="end" font-size="14" fill="#425d66">Outer radius 3.00 mm</text>
+</g>
+<g transform="translate(478 0)">
+<rect x="0" y="0" width="460" height="307" rx="10" fill="#f1f6f6"/>
+<text x="20" y="32" font-weight="700" font-size="22">Direct51</text>
+<text x="440" y="31" text-anchor="end" font-size="16" fill="#17665d">50.3 mm route</text>
+<text x="20" y="56" font-size="15" fill="#425d66">0.5 mm nominal slack</text>
+<text x="271.41" y="85" text-anchor="middle" font-size="14" fill="#0b795e">Leave slot empty</text>
+<path d="M271.41 148.74 V92" stroke="#0b795e" stroke-width="1.4"/>
+<rect x="179.1" y="238.75" width="209.10" height="2.04" fill="#0b795e"/>
+<rect x="180.63" y="193.36" width="47.33" height="45.39" fill="#384e58"/>
+<rect x="236.73" y="186.22" width="151.47" height="7.65" fill="#a8b8bf"/>
+<rect x="250.14" y="193.87" width="4.80" height="12.24" fill="#a8b8bf"/>
+<rect x="171.45" y="175" width="29.58" height="9.18" fill="#a8b8bf"/>
+<rect x="208.68" y="175" width="179.52" height="9.18" fill="#a8b8bf"/>
+<rect x="358.31" y="229.06" width="30.09" height="9.79" fill="#384e58"/>
+<rect x="58.23" y="143.63" width="207.31" height="8.17" fill="#0b795e"/>
+<rect x="277.27" y="143.63" width="112.46" height="8.17" fill="#0b795e"/>
+<rect x="157.93" y="151.8" width="29.84" height="14.02" fill="#384e58"/>
+<rect x="51.09" y="151.8" width="62.22" height="32.64" fill="#dbd3c0"/>
+<text x="82.2" y="172.19" font-weight="700" text-anchor="middle" font-size="13">HDMI</text>
+<path d="M383.81 234.16 H302.52 C276 234.16 260.7 218.2 247.44 206.52 C241.83 201.58 232.65 202.69 232.65 196.16 A7.395 7.395 0 0 0 225.25 188.77 H211.74 A6.885 6.885 0 0 1 204.85 181.88 V169.34 A11.985 11.985 0 0 0 192.87 157.35 H167.37" fill="none" stroke="#df591c" stroke-width="3.5" stroke-linecap="round"/>
+<text x="204.29" y="220.9" text-anchor="middle" fill="#fff" font-size="13">GPIO</text>
+<text x="395.85" y="236.2" font-size="13">CSI0</text>
+<text x="20" y="282" font-size="14" fill="#425d66">Board seat 4.55 mm</text>
+<text x="440" y="282" text-anchor="end" font-size="14" fill="#425d66">Outer radius 2.35 mm</text>
+</g>
+</svg>

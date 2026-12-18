@@ -7,6 +7,12 @@ The stand holds the original 5-inch CM4 reTerminal at 63° with a 102 × 100 mm 
 | 60 mm | Check-Direct60.3mf | Stand-Direct60.3mf | 58.6 mm | 1.4 mm |
 | 50.8 mm | Check-Direct51.3mf | Stand-Direct51.3mf | 50.3 mm | 0.5 mm |
 
+## Route the ribbon
+
+![Side sections showing the orange ribbon and the two adapter board positions](routing.svg)
+
+The orange line shows the modeled ribbon centerline from CSI0 to the adapter latch. The green board faces the rear of the case. Keep the stiffened ends straight and confirm the actual cable's bend limit before assembly.
+
 ## Print and assemble
 
 1. Check the adapter's 58 × 23 mm hole pattern, plug clearance and flex slack with the partial print indexed to the upper-left corner and left center insert. The model assumes a 1.6 mm PCB, a 16 × 0.20 mm ribbon, a plug body up to 24 × 15 × 42 mm and 4 mm of insertion at the adapter.
