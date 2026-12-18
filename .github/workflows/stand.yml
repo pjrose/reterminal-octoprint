@@ -11,15 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install -r stand/Source/requirements.txt
       - run: python stand/Source/stand.py
       - run: python stand/Source/plates.py
+      - run: python -m unittest discover -s tests -v
       - name: Verify dimensions and volumes against the Rev C print set
         run: |
           python - <<'PY'
@@ -49,3 +50,21 @@ jobs:
           name: print-parts
           path: parts/
           retention-days: 90
+      - name: Export the four public print plates for one-time review and import
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64, hashlib, zipfile
+          for part in ("Stand", "Check"):
+              for size in ("51", "60"):
+                  path = Path(f"parts/PrusaSlicer/{part}-Direct{size}.3mf")
+                  with zipfile.ZipFile(path) as z:
+                      assert set(z.namelist()) == {"3D/3dmodel.model", "[Content_Types].xml", "_rels/.rels"}
+                      assert z.testzip() is None
+                  data = path.read_bytes()
+                  assert len(data) < 600000
+                  oid = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+                  print("PRINT-FILE", path.name, len(data), oid)
+                  for start in range(0, len(data), 3072):
+                      print("PRINT-DATA", path.name, start, base64.b64encode(data[start:start+3072]).decode("ascii"))
+          PY
