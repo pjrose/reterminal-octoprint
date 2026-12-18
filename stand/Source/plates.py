@@ -35,8 +35,14 @@ def plate(name,placement):
     print(dest.name,len(scene.geometry),scene.bounds.round(2))
     assert len(scene.geometry)==len(placement)
     assert all(a.is_volume and a.is_watertight for a in scene.geometry.values())
-for m in ('Direct60','Direct51'):
-    plate('Stand-'+m, [('Bridge-'+m,125,128),('Foot-print-two',70,54),('Foot-print-two',180,54)])
 
-
-for m in ['Direct51','Direct60']:plate('Check-'+m,[('Check-'+m,125,105)])
+for model, y in (('Direct60', 128), ('Direct51', 128), ('Aligned39', 130)):
+    bridge = 'Bridge-' + model
+    check = 'Check-' + model
+    if bridge not in parts and check not in parts:
+        continue
+    plate('Stand-' + model, [(bridge, 125, y), ('Foot-print-two', 70, 54),
+                             ('Foot-print-two', 180, 54)])
+    plate(check, [(check, 125, 105)])
+    if model == 'Aligned39':
+        plate(bridge, [(bridge, 125, 105)])

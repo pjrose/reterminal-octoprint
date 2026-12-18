@@ -4,7 +4,21 @@ A standalone print station for the original **5-inch CM4 reTerminal** and a USB-
 
 [Install OctoPrint and Layer1](setup/README.md) · [Print and assemble the stand](stand/README.md) · [Set up display sleep](display/README.md)
 
-## Choose the Rev C print
+## Rev D · Aligned39
+
+![Rear of the 63° stand with the camera cable exiting toward USB-C](stand/Aligned39.png)
+
+Viewed from behind, the HDMI-shaped jack points **right toward USB-C**. The board and case slots line up. The latch faces the case. Check your actual adapter and cable before printing the full stand.
+
+| What you need | Download | Contents |
+| --- | --- | --- |
+| Check the board and plug fit first | [Check-Aligned39.3mf](stand/PrusaSlicer/Check-Aligned39.3mf) | Four PCB posts and two case mounting points |
+| Reuse your Rev B or C feet | [Bridge-Aligned39.3mf](stand/PrusaSlicer/Bridge-Aligned39.3mf) | Bridge only |
+| Build a complete stand | [Stand-Aligned39.3mf](stand/PrusaSlicer/Stand-Aligned39.3mf) | Bridge and two feet |
+
+See [Rev D assembly and clearances](stand/README.md) for fasteners and print settings. The [latest successful build](https://github.com/pjrose/reterminal-octoprint/actions/workflows/stand.yml) provides the printable STEP, STL and 3MF files under **Artifacts → print-parts**. GitHub requires sign-in for artifacts. The 3MF links above stay available after the artifact expires.
+
+## Earlier Rev C · Left-facing jack
 
 Measure the 15-pin ribbon **from tip to tip**. Start with the small test piece. Only print the full plate if the board sits flat, the latch closes, and the cable has slack.
 
@@ -13,9 +27,7 @@ Measure the 15-pin ribbon **from tip to tip**. Start with the small test piece. 
 | 60 mm | [Check Direct60](stand/PrusaSlicer/Check-Direct60.3mf) | [Stand Direct60](stand/PrusaSlicer/Stand-Direct60.3mf) | 1.4 mm |
 | 50.8 mm (2 in) | [Check Direct51](stand/PrusaSlicer/Check-Direct51.3mf) | [Stand Direct51](stand/PrusaSlicer/Stand-Direct51.3mf) | 0.5 mm |
 
-Each full plate contains one bridge and two feet. Set **PETG, 0.20 mm layers, five perimeters and 35% gyroid** in your slicer. The 3MFs contain the part geometry and layout. The [assembly instructions](stand/README.md) cover fastener lengths, cable orientation and the dry fit. The physical fit still needs verification.
-
-[Download the Rev C STEP, STL and 3MF bundle](https://github.com/pjrose/reterminal-octoprint/actions/runs/50219620478/artifacts/17191513719) while available. GitHub requires sign-in for build artifacts. The [CadQuery source](stand/Source/) can regenerate every part after that download expires.
+Use the [Rev C routing guide](stand/README.md#rev-c) for these two plates only.
 
 ## Station setup
 
@@ -33,4 +45,4 @@ Follow the [image build and pairing guide](setup/README.md). Configure the print
 
 ## Verification
 
-Run `python -m unittest discover -s tests -v` from the repository root with Python 3.11 or later. The tests check the embedded first-boot installer, image rejection, display timer behavior with simulated processes, and the contents of the four print plates. The [CAD build](.github/workflows/stand.yml) also verifies solid geometry, mesh connectivity, dimensions, volumes and bed placement.
+Run `python -m unittest discover -s tests -v` from the repository root with Python 3.11 or later. The tests check the embedded first-boot installer, image rejection, display timer behavior with simulated processes, and the contents of all seven print plates. The [CAD build](.github/workflows/stand.yml) also verifies solid geometry, mesh connectivity, dimensions, volumes and bed placement.

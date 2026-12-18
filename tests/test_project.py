@@ -96,18 +96,27 @@ class TimerTests(unittest.TestCase):
 
 
 class PrintTests(unittest.TestCase):
-    def test_both_plates_and_gauges(self):
+    def test_published_plates(self):
+        self.check_plates(ROOT / "stand/PrusaSlicer")
+
+    def test_rebuilt_plates(self):
         folder = ROOT / "stand/Source/kit"
-        if not folder.exists():
-            folder = ROOT / "stand/PrusaSlicer"
-        if not folder.exists():
-            self.skipTest("Run the stand and plate builders first")
+        if folder.exists():
+            self.check_plates(folder)
+
+    def check_plates(self, folder):
         ns = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
-        for size in ("Direct51", "Direct60"):
-            for label, count in (("Check", 1), ("Stand", 3)):
+        for size in ("Direct51", "Direct60", "Aligned39"):
+            labels_to_test = ["Check", "Stand"]
+            if size == "Aligned39":
+                labels_to_test.append("Bridge")
+            for label in labels_to_test:
+                count = 3 if label == "Stand" else 1
                 name = f"{label}-{size}.3mf"
                 with self.subTest(plate=name):
                     with zipfile.ZipFile(folder / name) as archive:
+                        self.assertCountEqual(archive.namelist(), [
+                            "[Content_Types].xml", "_rels/.rels", "3D/3dmodel.model"])
                         self.assertIsNone(archive.testzip())
                         model = ET.fromstring(archive.read("3D/3dmodel.model"))
                     self.assertEqual(model.get("unit"), "millimeter")
@@ -120,7 +129,7 @@ class PrintTests(unittest.TestCase):
                         labels.append(part.get("name"))
                         self.assertGreater(len(part.find(ns + "mesh").find(ns + "triangles")), 0)
                     expected = (["Bridge-" + size, "Runner 1", "Runner 2"]
-                                if count == 3 else ["Check-" + size])
+                                if count == 3 else [label + "-" + size])
                     self.assertCountEqual(labels, expected)
 
 

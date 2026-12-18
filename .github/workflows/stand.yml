@@ -2,7 +2,7 @@ name: Build reTerminal print plates
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/stand.yml', 'stand/Source/**', 'setup/*.py', 'display/*.py', 'tests/*.py']
+    paths: ['.github/workflows/stand.yml', 'stand/Source/**', 'stand/PrusaSlicer/*.3mf', 'setup/*.py', 'display/*.py', 'maintenance/**', 'tests/*.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,15 +20,18 @@ jobs:
       - run: python -m pip install -r stand/Source/requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python stand/Source/stand.py
+      - run: python stand/Source/aligned39.py
       - run: python stand/Source/plates.py
       - run: python -m unittest discover -s tests -p test_project.py -k PrintTests -v
-      - name: Verify dimensions and volumes against the Rev C print set
+      - name: Verify Rev C and D dimensions, volumes and print plates
         run: |
           python - <<'PY'
           from pathlib import Path
           import numpy as np
           import trimesh
           parts = {
+              "Bridge-Aligned39": ([155.735,88.85,15.2],24051.353),
+              "Check-Aligned39": ([71.05,58.95,15.2],9815.745),
               "Bridge-Direct60": ([174.696,88.3,10.1],22629.421),
               "Bridge-Direct51": ([171.696,88.3,5.2],19102.399),
               "Check-Direct60": ([72.81,64.35,10.1],9145.487),
@@ -40,7 +43,20 @@ jobs:
               mesh = trimesh.load_mesh(kit / (name + ".stl"))
               assert np.allclose(mesh.extents, dims, atol=0.01), name
               assert abs(mesh.volume - volume) < 0.5, name
-          assert len(list(kit.glob("*.3mf"))) == 4
+          plates = {p.name for p in kit.glob("*.3mf")}
+          published = Path("stand/PrusaSlicer")
+          assert len(plates) == 7 and plates == {p.name for p in published.glob("*.3mf")}
+          for name in plates:
+              for folder in (kit, published):
+                  scene = trimesh.load_scene(folder / name)
+                  assert np.all(scene.bounds[0] >= [-0.001, -0.001, -0.001]), name
+                  assert np.all(scene.bounds[1][:2] <= [250, 210]), name
+                  for label, mesh in scene.geometry.items():
+                      key = "Foot-print-two" if label.startswith("Runner ") else label
+                      dims, volume = parts[key]
+                      assert mesh.is_volume and mesh.body_count == 1, label
+                      assert np.allclose(mesh.extents, dims, atol=0.01), label
+                      assert abs(mesh.volume - volume) < 0.5, label
           PY
           mkdir -p parts/{STL,CAD,PrusaSlicer}
           cp stand/Source/kit/*.stl parts/STL/
