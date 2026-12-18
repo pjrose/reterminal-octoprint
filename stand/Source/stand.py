@@ -146,7 +146,7 @@ def ribs(mode):
         f=f.union(v)
     if h>6:
         for yy in (13.8,-18.71):
-            f=f.union(cube((a+b)/2,yy,BASE-.38,61.4,3.62,4.52,1.66).faces('>Z').edges().chamfer(.42))
+            f=f.union(cube((a+b)/2,yy,BASE-.38,61.4,3.62,4.52,1.66).faces('>Z').edges().chamfer(.45))
         f=f.union(cube(b-3.9,8,BASE-.38,16,6.3,4.52,2.9).faces('>Z').edges().chamfer(.42))
     for xx,y in pcblocs(x):
         floor=h-5.8 if h>6 else .48
