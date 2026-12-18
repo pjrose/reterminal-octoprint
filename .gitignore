@@ -1,0 +1,25 @@
+# Images, credentials and local OctoPrint state
+*.img
+*.xz
+*.zip
+*.gcode
+*.bgcode
+*.log
+.env
+.env.*
+.octoprint/
+config.yaml
+users.yaml
+user-data
+network-config
+*.key
+*.pem
+*.ppk
+
+# Local builds
+__pycache__/
+*.py[cod]
+.venv/
+stand/Source/kit/
+Thumbs.db
+.DS_Store
