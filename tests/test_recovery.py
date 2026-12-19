@@ -42,6 +42,20 @@ class RecoveryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             backup.new_folder(backup.REPO / "private")
 
+    def test_confirmation_is_case_insensitive_and_explicit(self):
+        args = ["image.py", "pi@test", str(self.folder), "--skip-zip"]
+        with (patch.object(sys, "argv", args), patch.object(image.sp, "run"),
+              patch.object(image, "receive") as capture, patch.object(image, "build"),
+              patch.object(image, "new_folder", return_value=self.folder),
+              patch("builtins.input", side_effect=["", "yes", "idle", "IDLE"])):
+            for _ in range(2):
+                with self.assertRaises(SystemExit):
+                    image.main()
+            capture.assert_not_called()
+            image.main()
+            image.main()
+            self.assertEqual(capture.call_count, 2)
+
     def test_zip_integrity_and_short_transfer(self):
         z = io.BytesIO()
         with zipfile.ZipFile(z, "w") as f:

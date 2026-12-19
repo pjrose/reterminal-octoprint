@@ -56,7 +56,7 @@ Use this on the dedicated station described in this project. It requires Windows
 
 1. Save any work on the reTerminal. Finish printing, let the machine cool and unplug the printer USB cable. Keep the reTerminal powered and connected to the LAN. Wired Ethernet is preferable. Suspend updates and keep the PC awake.
 2. Use a trusted PC and source. The build unpacks your own archive as root inside WSL. Keep both WSL and the backup on encrypted storage. Allow at least four times the eMMC capacity across the Windows and WSL drives for scratch space and output.
-3. Run the following from the repo root. Type `IDLE` when ready for the touchscreen session and print services to close. Use `--skip-zip` only if you already have a verified standalone backup.
+3. Run the following from the repo root. Type `idle` when ready for the touchscreen session and print services to close. Use `--skip-zip` only if you already have a verified standalone backup.
 
 ```powershell
 py .\recovery\image.py user@octoprint.local "$HOME\Backups\OctoPrint"

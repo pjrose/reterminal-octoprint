@@ -34,11 +34,15 @@ def copy_boot(src, out, info):
     mbr = src.read(512)
     remaining = layout(info, mbr)[0] - len(mbr)
     out.write(mbr)
+    report_at = 64 * CHUNK
     while remaining:
         block = src.read(min(CHUNK, remaining))
         require(block, "Short boot transfer.")
         out.write(block)
         remaining -= len(block)
+        if out.tell() >= report_at or not remaining:
+            print(f"Boot data: {out.tell() / CHUNK:.0f} of {info['offset'] / CHUNK:.0f} MiB", flush=True)
+            report_at += 64 * CHUNK
 
 
 def copy_root(src, out):
@@ -60,8 +64,11 @@ def receive(target, folder):
     root = folder / "root.tar.gz.partial"
     cmd = ssh(target) + ["sudo -n /usr/bin/python3 -I -"]
     with sp.Popen(cmd, stdin=sp.PIPE, stdout=sp.PIPE) as proc:
-        proc.stdin.write((HERE / "source.py").read_bytes())
-        proc.stdin.close()
+        try:
+            proc.stdin.write((HERE / "source.py").read_bytes())
+            proc.stdin.close()
+        except BrokenPipeError as exc:
+            raise RuntimeError("SSH closed before capture. Check login and Caps Lock.") from exc
         print("Checking the Pi and reading boot data...", flush=True)
         header = proc.stdout.readline(2048)
         require(header.startswith(b"{"), "No image header. Check the SSH output above.")
@@ -145,7 +152,7 @@ def main():
     print("Use a trusted station and private encrypted storage. Wait for the printer to cool,")
     print("unplug printer USB and close desktop work. The kiosk session will close.")
     print("OctoPrint, the display manager and Docker will stop during the SSH copy, then restart.")
-    if input("Type IDLE to proceed: ").strip() != "IDLE":
+    if input("Type idle to proceed: ").strip().lower() != "idle":
         sys.exit("Cancelled.")
     folder = new_folder(args.destination)
     print("Backup directory:", folder, flush=True)
