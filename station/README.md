@@ -6,12 +6,15 @@ Start with the [Seeed image and pairing guide](../setup/README.md). These steps 
 
 | Component | Evidence from the reference setup | Verify after deployment |
 | --- | --- | --- |
-| OctoPrint 2.0.3 and Layer1 | Paired screen and dedicated service were running. The installer pins Layer1 to a commit. | Sign in, power-cycle while idle and confirm the dashboard comes back paired. |
-| Printer and plugins | The MK3S+ profile, three additional plugins and AVRDUDE path test were reported working. | Check the fitted nozzle, USB port, installed plugin versions and matching firmware profile. |
-| LAN access | Caddy served the dashboard at `http://octoprint.local/`. | Test login, live status updates and name resolution from a second device. |
-| Kiosk and power | Startup recovered after a hostname change. The power-off permission check passed with reboot and inhibitor override denied. | Test the cold start, keyring behavior, timer and an actual shutdown when safe. |
-| IMX477 | The sensor was detected at index 0. | Verify the local service, two live frames, touchscreen video and authenticated browser stream. |
-| PancakeSlicer | Optional installer for the MK3S 0.4 mm profile. | Verify the engine, pairing and a sample slice on ARM64 before relying on it. |
+| Host | Debian GNU/Linux 13 (trixie), kernel `6.12.62+rpt-rpi-v8` on December 19, 2026. | Check the running kernel, display and touch input. |
+| OctoPrint and Layer1 | OctoPrint 2.0.3 was active. Layer1 0.2.4 was installed and the paired touchscreen displayed video. | Sign in, power-cycle while idle and confirm the dashboard comes back paired. |
+| Printer and plugins | The MK3S+ profile and AVRDUDE path test were previously reported working. The latest package check found Firmware Updater 1.16.0 and CancelObject 0.6.4. | Check the fitted nozzle, USB port, enabled plugins and matching firmware profile. |
+| LAN access | Caddy and Avahi were active. Caddy previously served the dashboard at `http://octoprint.local/`. | Test login, live status updates and name resolution from a second device. |
+| Kiosk and power | The 30-minute timer autostart file was present. Startup previously recovered after a hostname change. The power-off permission check passed with reboot and inhibitor override denied. | Test cold start, keyring behavior, display sleep and wake, and shutdown when idle and cool. |
+| IMX477 | The sensor was detected at index 0 and the user service `layer1-imx477` was active. | Verify two live frames, touchscreen video and the authenticated browser stream. |
+| PancakeSlicer | Docker was active and the `pancakeslicer` container was running. | [Check the image](SLICER.md#identify-the-running-image), test the saved OctoPrint connection and slice a small model on ARM64. |
+
+The December 19 inventory also found FileCheck, FirmwareCheck and PiSupport at `2025.7.23` and octoprint-plugin-tool at `0.1.1`. Use these versions for comparison. The original package filter skipped names outside the `OctoPrint` prefix, including [Bed Level Visualizer](https://github.com/jneilliii/OctoPrint-BedLevelVisualizer/blob/master/pyproject.toml) (`Bed-Visualizer`). Use the [full package and process checks](../recovery/README.md#routine-backup) before a rebuild.
 
 This is a rebuild guide. The Caddy example is a minimal equivalent configuration. The repository does not contain a dump of a live station, its browser profile or a private backup.
 
