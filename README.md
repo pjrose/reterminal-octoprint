@@ -58,7 +58,7 @@ Use the [Rev C routing guide](stand/README.md#rev-c) for these two plates only.
 | Print server | OctoPrint 2.0.3 on port 5000, running under a dedicated systemd account |
 | Touchscreen | [Layer1](https://github.com/tushgaurav/layer1/tree/2e5bfcdc515cef78693eaa226718f0ea2ef11cbd) in Chromium kiosk mode, 1.75× scale |
 | Optional display timer | Turns off the DSI panel after 30 minutes of inactivity and wakes it on input. The print service keeps running. |
-| Camera | 15-pin CSI0 → short flex → B0282 adapter pair → IMX477. Local 720p MJPEG service with an authenticated Caddy route. |
+| Camera | 15-pin CSI0 → short flex → B0282 adapter pair → IMX477. Full-field 2×2 binning, 640 × 480 MJPEG at a target of 30 fps, authenticated Caddy route and optional [live Layer1 Home preview](station/README.md#keep-the-newest-frame-during-printing). |
 | Browser | `http://octoprint.local/` over a trusted LAN. Loopback access for the kiosk stays on port 5000. |
 | Optional slicer | ARM64 PancakeSlicer under `/slicer/` with an internal Docker network and a per-application key |
 

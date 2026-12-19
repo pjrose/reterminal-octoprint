@@ -73,6 +73,10 @@ sudo systemctl reload caddy
 
 Check `http://octoprint.local/` in a browser. The template uses HTTP on a trusted private LAN. HTTP provides no encryption. Restrict network access to trusted clients. The installer still exposes OctoPrint on TCP 5000, so Caddy's route policies alone do not restrict that port. The optional slicer needs access from its private Docker bridge. For remote use, prefer an authenticated private network. To roll back the fresh-site change, restore the saved Caddyfile and reload Caddy.
 
+### Short address for Layer1
+
+From the PC, run `py .\station\remote.py user@octoprint.local webcam shortcut` against the existing OctoPrint Caddy site. This works independently of the camera. Sign in to OctoPrint and open [octoprint.local/layer1](http://octoprint.local/layer1). Caddy rewrites both `/layer1` and `/layer1/` to `/plugin/layer1/` through the existing OctoPrint proxy. Layer1 redirects to its normal page at `/plugin/layer1/static/index.html` so assets and settings resolve correctly. The browser keeps its existing pairing. Use `webcam undo-shortcut` to remove only the alias.
+
 ## 5. Enable the IMX477
 
 With power disconnected, connect the short 15-pin flex to CSI0. Follow the [Rev E instructions](../stand/RevE/README.md). The Pi-side B0282 latch and jack face the case, with the jack pointing toward USB-C. The two adapters transport CSI over an HDMI cable. Never plug that cable into an HDMI video device.
@@ -86,7 +90,7 @@ systemctl --user status layer1-imx477 --no-pager
 ip -4 route show scope link
 ```
 
-The service starts with the desktop user, binds only to `127.0.0.1:8080` and requests 1280 × 720 MJPEG at 15 fps. Verification checks one JPEG and two stream frames without retaining pictures. Select the connected private IPv4 subnet for your Wi-Fi or Ethernet interface from the route output. Substitute it for the example below. Do not use a Docker network.
+The service starts with the desktop user and binds only to `127.0.0.1:8080`. It requests the full-field IMX477 2028 x 1520 12-bit binned mode and scales to 640 x 480 MJPEG at a target of 30 fps. Set Classic Webcam's aspect ratio to 4:3. Select the connected private IPv4 subnet for your Wi-Fi or Ethernet interface from the route output. Substitute it for the example below. Do not use a Docker network.
 
 ```sh
 sudo python3 -I station/webcam.py install --lan 10.90.91.0/24
@@ -100,7 +104,55 @@ sudo python3 -I station/webcam.py check
 
 Enable the camera in Layer1. Open **Control** through Caddy while signed in. The stream URL must return 401 or 403 in a private browser window. The snapshot is fetched on the Pi. Port 5000 bypasses Caddy and cannot serve the relative stream URL. IPv6 clients need an IPv4 connection to use the example's LAN policy. The local service also needs an active desktop login.
 
+### Keep the newest frame during printing
+
+Stock Layer1 Home polls still images at most once per second. For live Home video on the touchscreen and in paired LAN browsers, run this from the PC against the running camera installed by this project.
+
+```powershell
+py .\station\remote.py user@octoprint.local camera live
+```
+
+This runs `camera repair` as the desktop user followed by `home install` as the plugin owner. The second step saves the original Home module outside the web root in `/var/lib/reterminal-octo/layer1-home.before-live.js`, patches the installed plugin and checks the served bytes. If that check fails it rolls back the module, leaving the verified camera running. Reload Layer1 on each screen. The live preview stops while the tab is hidden, the model is selected or the full-screen camera is open. Other webcam URLs retain the original snapshot behavior. Use `home undo` to restore stock Home before upgrading Layer1. Updates can replace the module. Check compatibility before reapplying to a new version.
+
+The camera service keeps one latest JPEG, limits the socket send buffer and writes the multipart delimiter immediately after each frame. A slow viewer skips ahead when the socket is writable again. The hardware encoder targets 2 Mb/s. Each LAN viewer has a separate 375,000 byte/s (3 Mb/s) ceiling. Local kiosk video is unpaced. TCP, Caddy and browsers can still buffer data. To measure actual delay during a print, compare a running stopwatch in the camera view with the same stopwatch in person.
+
 The route checks the OctoPrint session at `/api/version`, restricts the stream to GET and removes cookies and API credentials before proxying frames. A failed validation or post-reload access check stops the install or restores the prior Caddyfile. Keep the automatic backups on the Pi private.
+
+### Check stuttering on the physical screen
+
+If Control and the PC preview are smooth but the reTerminal still shows a sequence of still pictures after an update, tap **More → System → Reload Screen** on the reTerminal. This reloads the running page without unpairing the display. Check Home again before changing the camera or display driver.
+
+Keep the reTerminal awake with Home showing the camera. Run `py .\station\remote.py user@octoprint.local display check` on the PC. This samples six seconds of CPU use, local camera connections, display mode, graphics devices and throttling as the desktop user. It runs from standard input without installing anything or restarting a service. The reported CPU percentages are per core. The socket totals include Caddy clients. A DRM device open in Chromium indicates access to that device, but does not prove acceleration of a particular operation.
+
+### OctoPrint works but Layer1 falls back to 3D
+
+When Home switches back to **3D** or **Model** and full screen says **Camera stream unavailable**, check the Layer1 URLs above. The kiosk loads from `http://127.0.0.1:5000` and requests images on port 8080. [Chromium's same-site resource check](https://chromium.googlesource.com/chromium/src/+/HEAD/services/network/public/cpp/cross_origin_resource_policy.cc) excludes IP addresses across origins. A plain HTTP check can still retrieve both images. The current service permits embedding for same-site image requests with the local kiosk origin as the referrer. The loopback binding, host check and rejection of cross-site requests remain in place.
+
+From the repository root on the PC, update an existing, running camera installed by this project or the original standalone repair tool.
+
+```powershell
+py .\station\remote.py user@octoprint.local camera repair
+```
+
+The equivalent command on the Pi is `python3 -I station/camera.py repair`. It checks the existing script and unit, briefly restarts only the camera during an upgrade and restores the old script if the check fails. Running it again verifies the new service without restarting it. The check reads one JPEG and samples up to 46 MJPEG frames each for the kiosk and LAN delivery modes. The minimum passing rates are 15 and 10 fps respectively. Both are measured on the Pi before Caddy and the network. No pictures are saved.
+
+Close the full-screen error and tap the small **3D** or **Model** badge on Home to retry the snapshot. Tap the photo for live video. If the old video stopped on the PC, click **Refresh webcam view** on OctoPrint's Control tab. No re-pairing or reboot is needed.
+
+### Show the camera in Layer1 on another computer
+
+Opening [Layer1 on the LAN](http://octoprint.local/plugin/layer1/) starts a separate screen with its own pairing and layout. Layer1 assigns the camera URLs directly to image elements. A loopback URL therefore points to the computer running that browser. Keep the settings in the table above for the independent Pi kiosk.
+
+Once the authenticated stream works on [OctoPrint Control](http://octoprint.local/#control), run the following from the repository root on the PC.
+
+```powershell
+py .\station\remote.py user@octoprint.local webcam layer1
+```
+
+This backs up and reloads Caddy. Only browsers using `http://octoprint.local/` get the additional Layer1 JavaScript module. It imports the upstream utilities, maps the two known local camera URLs to `/webcam/snapshot.jpg` and `/webcam/stream.mjpg` when Layer1 merges its settings, and leaves other camera addresses alone. The module depends on the pinned Layer1 version's `deepMerge` export. Neither the plugin files nor the camera settings are edited. The kiosk still opens port 5000 directly and can use the camera without LAN access.
+
+Sign in to OctoPrint on the same browser and hostname, then reload Layer1. The session cookie authorizes both image requests. Pairing the screen alone does not provide this cookie. If the session expires, sign in again. Test the Home preview and **More → Camera**. If the model is showing, tap its small badge to switch back to the camera.
+
+Re-run the command to verify compatibility after an update. Use `webcam undo-layer1` before removing the base webcam route or to remove only this extension. This leaves the original authenticated stream, kiosk and slicer in place.
 
 ## 6. Optional local slicing
 

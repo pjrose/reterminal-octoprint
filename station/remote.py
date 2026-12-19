@@ -12,6 +12,8 @@ HERE = Path(__file__).resolve().parent
 TOOLS = {
     "kiosk": HERE.parent / "maintenance/kiosk.py",
     "camera": HERE / "camera.py",
+    "home": HERE / "home.py",
+    "display": HERE / "display.py",
     "webcam": HERE / "webcam.py",
     "slicer": HERE / "slicer.py",
 }
@@ -31,14 +33,36 @@ def main():
         parser.error("Invalid argument")
     ssh = ["ssh", "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=8",
            "-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=6"]
+    if args.tool == "display":
+        if args.arguments != ["check"]:
+            parser.error("Use display check")
+        return subprocess.run([*ssh, "-T", args.target, "/usr/bin/python3 -I -u -"],
+                              input=TOOLS["display"].read_bytes()).returncode
     name = ".rt-helper-" + secrets.token_hex(12) + ".py"
     # Use an exclusive private upload. Kiosk install must be able to read its own source.
-    subprocess.run([*ssh, "-T", args.target, f"umask 077; set -C; cat > {name}"],
-                   input=TOOLS[args.tool].read_bytes(), check=True)
-    run = ["/usr/bin/python3", "-I", "-u", name, *args.arguments]
+    live = args.tool == "camera" and args.arguments == ["live"]
+    payload = TOOLS[args.tool].read_bytes()
+    upload = f"umask 077; set -C; cat > {name}"
+    files = name
+    if live:
+        # Split the two scripts on the Pi in one SSH upload.
+        files += f" {name}.home"
+        upload = f"umask 077; set -C; head -c {len(payload)} > {name} && cat > {name}.home"
+        payload += TOOLS["home"].read_bytes()
+    subprocess.run([*ssh, "-T", args.target, upload], input=payload, check=True)
+    python = ["/usr/bin/python3", "-I", "-u"]
+    run = [*python, name, *(["repair"] if live else args.arguments)]
     if args.tool in {"slicer", "webcam"}:
         run.insert(0, "sudo")
-    command = f"trap 'rm -f -- {name}' EXIT; " + shlex.join(run)
+    command = f"trap 'rm -f -- {files}' EXIT; "
+    if args.tool != "home":
+        command += shlex.join(run)
+    if live or args.tool == "home":
+        # Open the private upload as the login user, run it as the plugin owner.
+        if live:
+            command += " && "
+        home = ["sudo", "-u", "rt-octoprint", *python, "-", *(["install"] if live else args.arguments)]
+        command += shlex.join(home) + " < " + (name + ".home" if live else name)
     return subprocess.run([*ssh, "-t", args.target, command]).returncode
 
 
