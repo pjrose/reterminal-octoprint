@@ -8,7 +8,7 @@ A standalone print station for the original **5-inch CM4 reTerminal** and a USB-
 2. [Configure the MK3S+, plugins, Caddy and IMX477](station/README.md). The base installer stops before these steps.
 3. [Configure the kiosk and shutdown](maintenance/README.md) and [enable 30-minute display sleep](display/README.md).
 4. Optionally [install PancakeSlicer](station/SLICER.md) under `/slicer/`.
-5. [Back up OctoPrint and plan an offline recovery image](recovery/README.md).
+5. [Back up OctoPrint and build a recovery image over SSH or USB](recovery/README.md).
 
 For an existing station, start with the [read-only checks](maintenance/README.md#check-the-station). The [verification table](station/README.md#what-has-been-verified) distinguishes past hardware observations from checks still needed after a rebuild.
 

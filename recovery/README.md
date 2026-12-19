@@ -5,10 +5,13 @@ Use two independent backups. The public repository contains only the rebuild ins
 | Goal | Use | Limit |
 | --- | --- | --- |
 | Recover settings or migrate to a different Pi | OctoPrint Backup & Restore plus a fresh OS for that board | The ZIP excludes the OS, kiosk profile, Caddy and Docker. Plugin versions can change during restore. |
+| Recover this dedicated station without opening the case | [SSH capture and Windows rebuild](#network-image-from-windows) | File-based copy with a maintenance window. The OS stays live. Test a restore on spare hardware. |
 | Replace an original CM4 reTerminal | Verified offline image of the whole eMMC user disk | Destination must have at least as many bytes as the source. A nominal capacity alone is insufficient. |
 | Operate a second station alongside the first | Fresh install with separate machine and application identities | A raw duplicate would reuse credentials, host keys, browser pairing and the mDNS name. |
 
 ## Routine backup
+
+From PowerShell at the repo root, use `py .\recovery\backup.py user@octoprint.local "$HOME\Backups\OctoPrint"` with the printer idle. Replace the account and host with the ones you already use for SSH. The helper uses the [OctoPrint 2.0.3 backup command](https://github.com/OctoPrint/OctoPrint/blob/2.0.3/src/octoprint/plugins/backup/__init__.py) under the service account. It verifies the source SHA-256, all ZIP entries and the presence of settings and accounts. It requests no extra exclusions. The temporary ZIP needs free space on the Pi.
 
 While idle, create a backup in **OctoPrint → Settings → Backup & Restore**. Review upload and timelapse exclusions and download the ZIP to the PC. The [OctoPrint backup plugin](https://docs.octoprint.org/en/main/bundledplugins/backup.html) does not include previously generated backups. Record versions separately before upgrades. The following read-only checks run on the Pi.
 
@@ -47,6 +50,26 @@ If installed, [record the slicer image](../station/SLICER.md#identify-the-runnin
 
 ## Full recovery image
 
+### Network image from Windows
+
+Use this on the dedicated station described in this project. It requires Windows OpenSSH with the host key already verified, Python 3.11+, a working default WSL 2 Debian or Ubuntu distribution with GNU tar and e2fsprogs, and existing noninteractive sudo rights on the Pi. A normal SSH password prompt is fine. Keep passwords out of command arguments. If sudo requires a terminal, use the UI for the ZIP and the offline image method below. Do not loosen sudo or SSH policy.
+
+1. Save any work on the reTerminal. Finish printing, let the machine cool and unplug the printer USB cable. Keep the reTerminal powered and connected to the LAN. Wired Ethernet is preferable. Suspend updates and keep the PC awake.
+2. Use a trusted PC and source. The build unpacks your own archive as root inside WSL. Keep both WSL and the backup on encrypted storage. Allow at least four times the eMMC capacity across the Windows and WSL drives for scratch space and output.
+3. Run the following from the repo root. Type `IDLE` when ready for the touchscreen session and print services to close. Use `--skip-zip` only if you already have a verified standalone backup.
+
+```powershell
+py .\recovery\image.py user@octoprint.local "$HOME\Backups\OctoPrint"
+```
+
+The tool saves a separate OctoPrint ZIP first. It checks the original two-partition eMMC layout, then temporarily stops active OctoPrint, display manager, Docker socket, Docker and containerd units. This ends the graphical session. It refuses other running Docker containers. It requests a restart of the previously active units in cleanup, with a 90-minute systemd timer as fallback. If interrupted, check the services and screen before reconnecting the printer. A capture exceeding the timer is invalid.
+
+The PC receives the original MBR and FAT boot area in `boot.bin` and a compressed GNU tar copy of the root filesystem in `root.tar.gz`. `layout.json` records root size, label, UUID and hashes. The copy retains numeric IDs, ACLs, extended attributes and hard links. It excludes other mounts, volatile files, logs and active swap. Avoid installations and configuration changes during the copy. The operating system continues to run, so this cannot guarantee a single point in time. Use the offline option for an exact clone.
+
+WSL creates a new ext4 file with the original root identity, runs read-only `e2fsck` and checks for the OctoPrint configuration. The PC reads the final gzip file back to verify boot data, root UUID, length and SHA-256. Use **reTerminal.img.gz** for recovery. The image ends at the end of the root partition. Files ending in `.partial` are incomplete. Keep the whole directory private. If only the WSL build failed, use `py .\recovery\image.py --rebuild "<your capture directory>"` after moving aside any partial image. Never run this on a third-party archive.
+
+For recovery, decompress to `.img` and write the whole image to a compatible replacement using verified imaging software. Skip OS customization. Follow the restore test below. Neither archive checks nor filesystem checks establish bootability.
+
 ### Preferred for this hardware — USB mass storage
 
 1. Finish printing, let the hot end and bed cool, shut down cleanly and disconnect the printer. Follow [Seeed's switch instructions](https://wiki.seeedstudio.com/flash_different_os_to_emmc/) and use [rpiboot – Mass Storage Gadget](https://www.raspberrypi.com/documentation/computers/compute-module.html) as in the [flash guide](../setup/README.md).
@@ -55,7 +78,7 @@ If installed, [record the slicer image](../station/SLICER.md#identify-the-runnin
 4. Record the source byte count, date, hardware revision and repository commit. Compute the saved file's SHA-256 with `Get-FileHash -Algorithm SHA256 -LiteralPath <path>`. Verify it after copying. A checksum detects a changed file, but only a successful restore tests bootability.
 5. Return the switch to normal and reassemble with the heatsink fitted before booting.
 
-### SSH directly to a Windows PC
+### Raw SSH capture from an independent rescue system
 
 [OpenSSH](https://man.openbsd.org/ssh.1) can transport binary output with `ssh -T`. This avoids a second image on the Pi. It still needs an independent boot environment for a consistent raw capture. [Live filesystem changes](https://www.fsarchiver.org/live-backup/) can mix data from different times in one copy. Stopping OctoPrint alone leaves the operating system writing to the eMMC.
 
