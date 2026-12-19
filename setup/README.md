@@ -44,7 +44,7 @@ The vendor image must match exactly. Python and zlib versions may produce differ
 2. Connect Wi-Fi from the desktop or plug in Ethernet. The first-boot service waits for internet access, installs dependencies, creates a virtual environment and starts OctoPrint. Allow several minutes. Failed setup attempts retry after three minutes.
 3. Open [http://reterminal.local:5000/](http://reterminal.local:5000/) from a PC. If you renamed the host, use its new name. If name resolution fails, run `hostname -I` on the Pi and open its LAN address on port 5000.
 4. Finish the OctoPrint wizard, create your administrator account, and set the printer profile to match the machine. Approve the pairing request from your own Layer1 screen. If the kiosk has not appeared, sign out of the desktop and back in after setup finishes.
-5. Connect the printer via USB and verify the serial connection. Configure the slicer and webcam separately. The installer does not restore a backup, pair a client or select a camera sensor.
+5. Follow the [station configuration guide](../station/README.md) for the MK3S+ profile, USB, plugins, Caddy, camera and optional slicer. The installer does not restore a backup, pair a client or select a camera sensor.
 
 Use the existing DSI desktop. Skip Layer1's separate SPI display installer. The kiosk loads `http://127.0.0.1:5000/plugin/layer1/static/index.html`. Press **Alt+F4** to close Chromium for the session. OctoPrint keeps running.
 

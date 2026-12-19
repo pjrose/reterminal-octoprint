@@ -37,6 +37,8 @@ use one bridge and two copies of Foot-print-two. Do not print the assembly.
 
 Installation
 ------------
+
+![Rear view of the Low-E assembly and camera cable orientation](Low-E-back.png)
 1. Fit two M3 hex nuts per foot, 5.5 mm across flats. Two M3 x 12 button
    heads per foot enter from the case side. Check that the heads sit below
    the plastic. Keep the long ends of the feet toward the rear.

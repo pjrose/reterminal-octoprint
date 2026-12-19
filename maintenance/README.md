@@ -35,6 +35,18 @@ journalctl --user -b -u reterminal-kiosk -n 30 --no-pager
 
 To restore the original system launcher for the next login, run `python3 -I kiosk.py undo` in that directory. This leaves the current browser and its profile alone.
 
+## Handle incomplete HTTP replies and keyring prompts
+
+The managed launcher retries a malformed HTTP status line during startup, including a transient `BadStatusLine`. Reinstall the current launcher to pick up the change. The camera is now [a separate service](../station/README.md#5-enable-the-imx477). An older standalone repair script is unnecessary.
+
+If the dedicated kiosk profile still asks to unlock the login keyring at startup, use the following from the maintenance directory on the Pi, without sudo.
+
+```sh
+python3 -I kiosk.py install --basic-store
+```
+
+This opts **only the dedicated kiosk** into Chromium's basic password store. It weakens protection for saved browser data. Never save passwords in this profile or use it for general browsing. It leaves the desktop keyring alone. The change takes effect at the next browser launch. Check pairing again after signing out and back in. Use `python3 -I kiosk.py install` without the flag to restore normal password storage. When starting manually with `kiosk.py start`, pass the same flag if required.
+
 ## Enable shutdown from Layer1
 
 An OctoPrint command that relies on sudo elevation fails under [NoNewPrivileges](https://man7.org/linux/man-pages/man5/systemd.exec.5.html). Keep that setting enabled. This opt-in change lets the OctoPrint service, including its plugins, power off the host even with multiple sessions open. Review installed plugins and limit OctoPrint's System permission to trusted operators.

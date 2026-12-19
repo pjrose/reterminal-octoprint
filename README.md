@@ -2,9 +2,30 @@
 
 A standalone print station for the original **5-inch CM4 reTerminal** and a USB-connected Prusa i3 MK3S series printer. The reTerminal runs OctoPrint locally, opens Layer1 on its touchscreen and sits on a 63° printed stand. The stand carries the Pi-side Arducam B0282 board so the camera can sit by the printer.
 
-[Install OctoPrint and Layer1](setup/README.md) · [Print and assemble the stand](stand/README.md) · [Set up display sleep](display/README.md) · [Repair kiosk startup and shutdown](maintenance/README.md)
+## Build or recover a station
 
-## Rev D · Aligned39
+1. [Build the Seeed image, flash eMMC and pair Layer1](setup/README.md).
+2. [Configure the MK3S+, plugins, Caddy and IMX477](station/README.md). The base installer stops before these steps.
+3. [Configure the kiosk and shutdown](maintenance/README.md) and [enable 30-minute display sleep](display/README.md).
+4. Optionally [install PancakeSlicer](station/SLICER.md) under `/slicer/`.
+5. [Back up OctoPrint and plan an offline recovery image](recovery/README.md).
+
+For an existing station, start with the [read-only checks](maintenance/README.md#check-the-station). The [verification table](station/README.md#what-has-been-verified) distinguishes past hardware observations from checks still needed after a rebuild.
+
+## Rev E · Current stand
+
+![Rev E stand with the B0282 board mounted behind the display and cable pointing toward USB-C](stand/RevE/Low-E-show.png)
+
+Measure the narrow dimension of the plug housing. Print the fit check first. Both versions align the two ribbon slots and point the camera jack toward USB-C. Existing feet can be reused.
+
+| Plug housing | Fit check | Bridge only | Bridge and two feet |
+| --- | --- | --- | --- |
+| Up to 12.8 mm | [Check Low-E](stand/PrusaSlicer/RevE/Check-Low-E.3mf) | [Bridge Low-E](stand/PrusaSlicer/RevE/Bridge-Low-E.3mf) | [Stand Low-E](stand/PrusaSlicer/RevE/Stand-Low-E.3mf) |
+| Up to 15.0 mm | [Check TallPlug-E](stand/PrusaSlicer/RevE/Check-TallPlug-E.3mf) | [Bridge TallPlug-E](stand/PrusaSlicer/RevE/Bridge-TallPlug-E.3mf) | [Stand TallPlug-E](stand/PrusaSlicer/RevE/Stand-TallPlug-E.3mf) |
+
+See [Rev E assembly, reference STEP models and CAD sources](stand/RevE/README.md) for fasteners, plug envelope assumptions and clearances. Use the [print-parts build artifact](https://github.com/pjrose/reterminal-octoprint/actions/workflows/stand.yml) for individual STEP and STL files.
+
+## Earlier Rev D · Aligned39
 
 ![Rear of the 63° stand with the camera cable exiting toward USB-C](stand/Aligned39.png)
 
@@ -37,7 +58,9 @@ Use the [Rev C routing guide](stand/README.md#rev-c) for these two plates only.
 | Print server | OctoPrint 2.0.3 on port 5000, running under a dedicated systemd account |
 | Touchscreen | [Layer1](https://github.com/tushgaurav/layer1/tree/2e5bfcdc515cef78693eaa226718f0ea2ef11cbd) in Chromium kiosk mode, 1.75× scale |
 | Optional display timer | Turns off the DSI panel after 30 minutes of inactivity and wakes it on input. The print service keeps running. |
-| Camera | 15-pin CSI0 → short flex → B0282 adapter pair linked by an HDMI cable → compatible CSI camera |
+| Camera | 15-pin CSI0 → short flex → B0282 adapter pair → IMX477. Local 720p MJPEG service with an authenticated Caddy route. |
+| Browser | `http://octoprint.local/` over a trusted LAN. Loopback access for the kiosk stays on port 5000. |
+| Optional slicer | ARM64 PancakeSlicer under `/slicer/` with an internal Docker network and a per-application key |
 
 **The adapter link carries CSI. Never connect it to an HDMI display or video source.**
 
@@ -47,4 +70,4 @@ If the reTerminal opens the desktop after a hostname change or **More → System
 
 ## Verification
 
-Run `python -m unittest discover -s tests -v` from the repository root with Python 3.11 or later. The tests check the embedded first-boot installer, image rejection, display timer behavior with simulated processes, and the contents of all seven print plates. The [CAD build](.github/workflows/stand.yml) also verifies solid geometry, mesh connectivity, dimensions, volumes and bed placement.
+Run `python -m unittest discover -s tests -v` from the repository root with Python 3.11 or later. The tests cover the installer, timer, kiosk, permissions, camera frames, proxy rollback, pairing and 13 print plates. The [Linux build](.github/workflows/stand.yml) validates Caddy configurations and rebuilds and checks CAD geometry. These automated checks do not operate a physical printer.
