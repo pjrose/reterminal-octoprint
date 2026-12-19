@@ -2,7 +2,7 @@ name: Build reTerminal print plates
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/stand.yml', 'stand/Source/**', 'stand/PrusaSlicer/*.3mf', 'setup/*.py', 'display/*.py', 'maintenance/**', 'tests/*.py']
+    paths: ['.github/workflows/stand.yml', 'stand/Source/**', 'stand/PrusaSlicer/**', 'stand/RevE/**', 'station/**', 'setup/*.py', 'display/*.py', 'maintenance/**', 'tests/*.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -62,6 +62,15 @@ jobs:
           cp stand/Source/kit/*.stl parts/STL/
           cp stand/Source/kit/*.step parts/CAD/
           cp stand/Source/kit/*.3mf parts/PrusaSlicer/
+      - name: Build and validate both Rev E plug clearances
+        run: |
+          python stand/RevE/stand.py
+          python stand/RevE/plates.py
+          python stand/RevE/meshcheck.py
+          mkdir -p parts/RevE/{STL,CAD,PrusaSlicer}
+          cp stand/RevE/kit/*.stl parts/RevE/STL/
+          cp stand/RevE/kit/*.step parts/RevE/CAD/
+          cp stand/RevE/kit/*.3mf parts/RevE/PrusaSlicer/
       - uses: actions/upload-artifact@v4
         with:
           name: print-parts

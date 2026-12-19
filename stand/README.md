@@ -1,5 +1,9 @@
 # Desktop stand and Arducam B0282 mount
 
+## Rev E
+
+Start with the [Rev E fit table and six print plates](RevE/README.md). These use connected supports, lower seats and two plug clearances. The previous feet still fit. Use the older designs below only when their geometry fits your cable and board.
+
 ## Rev D
 
 Use **Aligned39** for the original 5-inch CM4 reTerminal when the camera cable should exit on the USB-C side. The 63° desk angle and feet are unchanged. Viewed from the rear, the jack points right, the bare board faces you and both connectors face the case.

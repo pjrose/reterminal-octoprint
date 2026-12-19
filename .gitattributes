@@ -5,3 +5,4 @@
 *.pdf binary
 *.stl binary
 *.step binary
+*.gz binary

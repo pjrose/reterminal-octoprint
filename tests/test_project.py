@@ -99,16 +99,22 @@ class PrintTests(unittest.TestCase):
     def test_published_plates(self):
         self.check_plates(ROOT / "stand/PrusaSlicer")
 
+    def test_rev_e_plates(self):
+        self.check_plates(ROOT / "stand/PrusaSlicer/RevE", ("Low-E", "TallPlug-E"))
+        folder = ROOT / "stand/RevE/kit"
+        if folder.exists():
+            self.check_plates(folder, ("Low-E", "TallPlug-E"))
+
     def test_rebuilt_plates(self):
         folder = ROOT / "stand/Source/kit"
         if folder.exists():
             self.check_plates(folder)
 
-    def check_plates(self, folder):
+    def check_plates(self, folder, sizes=("Direct51", "Direct60", "Aligned39")):
         ns = "{http://schemas.microsoft.com/3dmanufacturing/core/2015/02}"
-        for size in ("Direct51", "Direct60", "Aligned39"):
+        for size in sizes:
             labels_to_test = ["Check", "Stand"]
-            if size == "Aligned39":
+            if size in ("Aligned39", "Low-E", "TallPlug-E"):
                 labels_to_test.append("Bridge")
             for label in labels_to_test:
                 count = 3 if label == "Stand" else 1
