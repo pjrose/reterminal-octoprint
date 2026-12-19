@@ -15,12 +15,35 @@ While idle, create a backup in **OctoPrint → Settings → Backup & Restore**. 
 ```sh
 uname -r
 cat /etc/os-release
-systemctl is-active octoprint caddy avahi-daemon
+for unit in octoprint caddy avahi-daemon docker
+do
+    printf '%s ' "$unit"
+    systemctl is-active "$unit"
+done
 systemctl --user is-active layer1-imx477
-sudo -u rt-octoprint /var/lib/reterminal-octo/venv/bin/python -I -m pip list --format=freeze
+sudo -u rt-octoprint /var/lib/reterminal-octo/venv/bin/python -I -m pip --disable-pip-version-check list --format=freeze
 ```
 
-If installed, record the slicer version and preserve its named volume separately while it is stopped. OctoPrint's ZIP cannot restore that volume. Keep any modified Caddy sites, boot overlay settings and other local overrides private. Back up before updating firmware, plugins or the operating system.
+Keep the full package list. A prefix filter would omit plugins such as `Bed-Visualizer`. Compare it with the [reference station](../station/README.md#what-has-been-verified) and check which plugins are enabled in Plugin Manager. Docker is optional if you do not use the slicer.
+
+Run these checks as the desktop user while the kiosk is open. They print only the status of the optional [basic password store](../maintenance/README.md#handle-incomplete-http-replies-and-keyring-prompts) and [display timer](../display/README.md). The launcher contains the basic-store flag even when disabled. An autostart file alone cannot confirm that the timer started.
+
+```sh
+if pgrep -u "$(id -u)" -f 'chromium.* --password-store=basic .*--user-data-dir=[^ ]*/\.config/octoprint-kiosk( |$)' >/dev/null
+then
+    echo "Kiosk basic password store detected"
+else
+    echo "No running kiosk with the basic password store detected"
+fi
+if pgrep -u "$(id -u)" -f '^/usr/bin/swayidle -C /dev/null -w timeout 1800 /usr/bin/wlopm --off DSI-' >/dev/null
+then
+    echo "30-minute display timer running"
+else
+    echo "No matching 30-minute display timer detected"
+fi
+```
+
+If installed, [record the slicer image](../station/SLICER.md#identify-the-running-image) and preserve its named volume separately while the container is stopped. OctoPrint's ZIP cannot restore that volume. Keep any modified Caddy sites, boot overlay settings and other local overrides private. Back up before updating firmware, plugins or the operating system.
 
 ## Full recovery image
 

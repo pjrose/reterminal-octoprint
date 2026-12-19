@@ -28,6 +28,17 @@ Approve only the **PancakeSlicer** request you just initiated. The helper reques
 
 An existing managed container is reused. Changing the image tag in the file alone does not upgrade it. Anyone granted access to this slicer shares its saved printer connection. Limit access to trusted operators. Check the intended printer, nozzle, material, temperatures and G-code preview on a small test model. Do the first test with the printer disconnected. Verify that anonymous browser requests to `/slicer/` are denied. The helper tests the connection without uploading a job or starting a print.
 
+## Identify the running image
+
+The installer starts the container by image ID. Docker can therefore show a SHA-256 value in `.Config.Image` even when the image was pulled by tag. To record the local ID, tags and registry digests without dumping the container environment, run these read-only commands on the Pi.
+
+```sh
+image_id=$(sudo docker container inspect --format '{{.Image}}' pancakeslicer) &&
+    sudo docker image inspect --format '{{.Id}} {{json .RepoTags}} {{json .RepoDigests}}' "$image_id"
+```
+
+Tags can move or be absent. Keep the ID and any registry digest with the private backup. Run `sudo python3 -I station/slicer.py check` from the repository root to test the saved OctoPrint connection. A running container alone cannot confirm pairing or a successful slice.
+
 ## Disable
 
 Run `sudo python3 -I station/slicer.py disable`. This removes the managed route and stops the container. It keeps the Docker volume, network and container. Revoke the app key separately in OctoPrint if retiring the integration. The webcam route and main dashboard stay in place. If the LAN changes, disable the slicer, reinstall the webcam route with the new subnet, then rerun the slicer installer. For a legacy camera rule with extra IPv6 ranges, update to the current webcam rule before installing the slicer.
