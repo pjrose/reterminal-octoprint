@@ -45,11 +45,13 @@ def copy_boot(src, out, info):
             report_at += 64 * CHUNK
 
 
-def copy_root(src, out):
-    while block := src.read(CHUNK):
+def copy_root(proc, out):
+    while block := proc.stdout.read(CHUNK):
         out.write(block)
         if out.tell() % (128 * CHUNK) < CHUNK:
             print(f"Received {out.tell() // CHUNK:,} MiB of compressed files.", flush=True)
+    require(proc.wait() == 0, "Remote capture failed. Check the SSH and tar messages above. "
+            "Do not restore partial files.")
     require(out.tell() > 64, "Short transfer.")
     out.seek(-64, os.SEEK_END)
     end = out.tell()
@@ -76,8 +78,7 @@ def receive(target, folder):
         with boot.open("xb") as out:
             copy_boot(proc.stdout, out, info)
         with root.open("x+b") as out:
-            info["root_hash"] = copy_root(proc.stdout, out)
-        require(proc.wait() == 0, "Remote capture failed. Do not restore partial files.")
+            info["root_hash"] = copy_root(proc, out)
     finish(boot, info["boot_hash"])
     finish(root, info["root_hash"])
     with (folder / "layout.json").open("x", encoding="ascii") as f:

@@ -24,6 +24,10 @@ for path in etc/fstab etc/passwd var/lib/reterminal-octo/.octoprint/config.yaml;
     test -s "$scratch/root/$path"
 done
 test -d "$scratch/root/boot/firmware"
+# source.py omits these directories because their metadata can change during capture.
+mkdir -p -m 0555 "$scratch/root"/{proc,sys}
+mkdir -p -m 0755 "$scratch/root"/{dev,run}
+mkdir -p -m 1777 "$scratch/root"/{tmp,var/tmp}
 truncate -s "$size" "$scratch/root.ext4"
 umask 022
 mke2fs -q -t ext4 -b 4096 -m 2 -U "$fsid" -L "$label" -E root_owner=0:0 \

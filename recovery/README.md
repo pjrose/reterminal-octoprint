@@ -70,6 +70,16 @@ WSL creates a new ext4 file with the original root identity, runs read-only `e2f
 
 For recovery, decompress to `.img` and write the whole image to a compatible replacement using verified imaging software. Skip OS customization. Follow the restore test below. Neither archive checks nor filesystem checks establish bootability.
 
+#### Retry a large transfer
+
+If the previous `root.tar.gz` or `root.tar.gz.partial` is a complete gzip stream, use the following command for a fresh capture. This is useful when tar reports a change near the end of a copy. A gzip integrity check alone cannot establish that every source file was read successfully. Keep the separate OctoPrint ZIP.
+
+```powershell
+py .\recovery\retry.py user@octoprint.local "<your previous capture directory>"
+```
+
+Use the same printer and desktop precautions as for the first capture. The PC first decompresses the archive to private temporary storage, requiring additional space for the uncompressed files. Wait for the SSH prompt. The Pi reads the boot area and creates a new tar stream. Matching blocks are copied from the private local cache. New data travels over SSH. The PC compares the entire reconstructed tar stream and the decompressed readback with the Pi's new SHA-256, then runs the usual image build. The new directory is beside the old one. The earlier files stay untouched. For truncated gzip data, run the original capture command instead.
+
 ### Preferred for this hardware — USB mass storage
 
 1. Finish printing, let the hot end and bed cool, shut down cleanly and disconnect the printer. Follow [Seeed's switch instructions](https://wiki.seeedstudio.com/flash_different_os_to_emmc/) and use [rpiboot – Mass Storage Gadget](https://www.raspberrypi.com/documentation/computers/compute-module.html) as in the [flash guide](../setup/README.md).

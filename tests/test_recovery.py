@@ -9,6 +9,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -118,6 +119,34 @@ class RecoveryTests(unittest.TestCase):
                     self.assertFalse((folder / "layout.json").exists())
                     self.assertFalse((folder / "root.tar.gz").exists())
 
+    def test_remote_failure_takes_precedence_over_missing_checksum(self):
+        boot, info = sample()
+        with patch.object(image.sp, "Popen") as spawn:
+            proc = spawn.return_value.__enter__.return_value
+            proc.stdin = io.BytesIO()
+            proc.stdout = io.BytesIO(json.dumps(info).encode()+b"\n"+boot+bytes(128))
+            proc.wait.return_value = 1
+            with self.assertRaisesRegex(RuntimeError, "Remote capture failed"):
+                image.receive("pi@test", self.folder)
+        self.assertFalse((self.folder / "layout.json").exists())
+        self.assertFalse((self.folder / "root.tar.gz").exists())
+
+    def test_tar_skips_mount_points_and_rejects_changed_files(self):
+        stream = io.BytesIO()
+        with (patch.object(Path, "read_text", return_value="Filename Type\n/var/swap file\n"),
+              patch.object(source.sp, "Popen") as spawn):
+            proc = spawn.return_value.__enter__.return_value
+            proc.stdout = io.BytesIO(b"partial archive")
+            proc.wait.return_value = 1
+            with self.assertRaisesRegex(RuntimeError, "Root files changed"):
+                source.send_root(stream)
+        cmd = spawn.call_args.args[0]
+        self.assertIn("--anchored", cmd)
+        for path in ("dev", "proc", "sys", "run", "tmp", "var/tmp", "var/swap"):
+            self.assertIn("--exclude=./" + path, cmd)
+        # A failing tar can produce valid gzip, but must never emit a checksum.
+        self.assertEqual(gzip.decompress(stream.getvalue()), b"partial archive")
+
     def test_restart_after_failed_copy(self):
         boot, info = sample()
         device = self.folder / "source"
@@ -161,10 +190,31 @@ class RecoveryTests(unittest.TestCase):
             p = files / path
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text("fixture\n")
-        (files / "boot/firmware").mkdir(parents=True)
-        subprocess.run(["tar", "-C", files, "-czf", self.folder / "root.tar.gz", "."], check=True)
+        for path in ("dev", "proc", "sys", "run", "tmp", "var/tmp", "boot/firmware", "usr/lib/sys"):
+            (files / path).mkdir(parents=True)
+            (files / path / "marker").write_text("fixture")
+        data = subprocess.check_output(source.root_command(files, "Filename Type\n"))
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            names = archive.getnames()
+            for path in ("dev", "proc", "sys", "run", "tmp", "var/tmp"):
+                self.assertNotIn("./" + path, names)
+                self.assertNotIn("./" + path + "/marker", names)
+            self.assertIn("./boot/firmware", names)
+            self.assertNotIn("./boot/firmware/marker", names)
+            self.assertIn("./usr/lib/sys/marker", names)
+        (self.folder / "root.tar.gz").write_bytes(gzip.compress(data))
         info["root_hash"] = backup.digest(self.folder / "root.tar.gz")
         (self.folder / "layout.json").write_text(json.dumps(info))
         with patch.object(image, "builder", return_value=["/bin/bash", "-s", "--"]):
             image.build(self.folder)
         self.assertTrue((self.folder / "reTerminal.img.gz.sha256").is_file())
+        ext4 = self.folder / "check.ext4"
+        with gzip.open(self.folder / "reTerminal.img.gz") as img, ext4.open("wb") as out:
+            img.seek(len(boot))
+            shutil.copyfileobj(img, out)
+        modes = {"dev": "755", "proc": "555", "sys": "555", "run": "755",
+                 "tmp": "1777", "var/tmp": "1777"}
+        for path, mode in modes.items():
+            stat = subprocess.check_output(["debugfs", "-R", "stat /" + path, ext4], text=True)
+            self.assertIn("Type: directory", stat)
+            self.assertRegex(stat, rf"Mode:\s+0*{mode}\b")

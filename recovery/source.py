@@ -96,21 +96,28 @@ class HashedStream:
         return self.stream.write(data)
 
 
-def send_root(stream):
-    # Keep mount points. Skip virtual filesystems, active swap, and volatile contents.
+def root_command(root, swaps):
     args = ["tar", "--create", "--file=-", "--numeric-owner", "--acls", "--xattrs",
-            "--xattrs-include=*", "--sparse", "--one-file-system", "--directory=/"]
-    excludes = ["./dev/*", "./proc/*", "./sys/*", "./run/*", "./tmp/*",
-                "./var/tmp/*", "./var/log/*", "./boot/firmware/*",
+            "--xattrs-include=*", "--sparse", "--one-file-system", "--anchored",
+            "--directory=" + str(root)]
+    # Even with --one-file-system, tar checks the mount point's own metadata.
+    # Skip volatile directories entirely. build.sh restores the empty directories.
+    excludes = ["./dev", "./proc", "./sys", "./run", "./tmp", "./var/tmp",
+                "./var/log/*", "./boot/firmware/*",
                 "./var/lib/systemd/random-seed", "./var/lib/systemd/timesync/clock"]
-    for line in Path("/proc/swaps").read_text().splitlines()[1:]:
+    for line in swaps.splitlines()[1:]:
         path = line.split()[0]
         if not path.startswith("/dev/"):
             require(re.fullmatch(r"/[\w./-]+", path), "Unexpected swap file.")
             excludes.append("." + path)
-    args += ["--exclude=" + pattern for pattern in excludes]
+    args.extend("--exclude=" + pattern for pattern in excludes)
+    return [*args, "."]
+
+
+def send_root(stream):
+    args = root_command("/", Path("/proc/swaps").read_text())
     writer = HashedStream(stream)
-    with sp.Popen([*args, "."], stdout=sp.PIPE) as proc:
+    with sp.Popen(args, stdout=sp.PIPE) as proc:
         with gzip.GzipFile(fileobj=writer, mode="wb", compresslevel=1, mtime=0) as gz:
             while block := proc.stdout.read(CHUNK):
                 gz.write(block)
