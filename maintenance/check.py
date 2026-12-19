@@ -1,4 +1,5 @@
 """Read-only reTerminal checks. Run as the desktop user, locally or over SSH."""
+import http.client
 import os
 from pathlib import Path
 import shutil
@@ -21,7 +22,7 @@ def page(path):
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open("http://127.0.0.1:5000" + path, timeout=5) as r:
             return r.status if r.geturl().endswith(path) else "redirect"
-    except OSError as exc:
+    except (OSError, http.client.HTTPException) as exc:
         return getattr(exc, "code", "unavailable")
 
 

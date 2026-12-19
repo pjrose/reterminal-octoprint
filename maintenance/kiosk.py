@@ -1,5 +1,6 @@
 """Restore the paired reTerminal kiosk as the logged-in desktop user."""
 import argparse
+import http.client
 import os
 from pathlib import Path
 import shutil
@@ -80,12 +81,12 @@ def ready(env):
                 test.connect(str(sock))
             with build_opener(ProxyHandler({})).open(URL, timeout=4) as response:
                 return response.status == 200 and response.geturl() == URL
-        except OSError:
+        except (OSError, http.client.HTTPException):
             continue
     return False
 
 
-def launch():
+def launch(basic=False):
     if (CONFIG / "disable-octo-kiosk").exists() or running():
         return
     env = os.environ.copy()
@@ -99,7 +100,8 @@ def launch():
         return
     chromium = shutil.which("chromium")
     require(chromium, "Missing Chromium.")
-    os.execve(chromium, [chromium, "--ozone-platform=wayland", "--kiosk",
+    extra = ["--password-store=basic"] if basic else []
+    os.execve(chromium, [chromium, "--ozone-platform=wayland", *extra, "--kiosk",
               "--noerrdialogs", "--no-first-run", "--no-default-browser-check",
               "--disable-session-crashed-bubble", "--user-data-dir=" + str(PROFILE),
               "--force-device-scale-factor=1.75", URL], env)
@@ -142,10 +144,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("install", "start", "undo", "run"))
     parser.add_argument("--previous-host")
+    parser.add_argument("--basic-store", action="store_true",
+                        help="Only for a dedicated kiosk with no saved passwords")
     args = parser.parse_args()
+    options = ["--basic-store"] if args.basic_store else []
+    extra = " --basic-store" if args.basic_store else ""
     require(os.getuid() >= 1000, "Run as the desktop user without sudo.")
     if args.action == "run":
-        launch()
+        launch(args.basic_store)
         return
     if args.action in ("install", "undo"):
         managed(ENTRY)
@@ -165,12 +171,12 @@ def main():
         data = Path(__file__).read_text()
         put(SCRIPT, data if data.startswith(MARK) else MARK + "\n" + data, 0o700)
         put(ENTRY, f"[Desktop Entry]\n{MARK}\nType=Application\nName=Layer1 kiosk\n"
-            f"Exec=/usr/bin/python3 -I {SCRIPT} run\n", 0o600)
+            f"Exec=/usr/bin/python3 -I {SCRIPT} run{extra}\n", 0o600)
         print("User autostart installed. Original system entry retained.", flush=True)
     if not running():
         require(SCRIPT.is_file(), "Run install first.")
         sp.run(["systemd-run", "--user", "--collect", "--unit=reterminal-kiosk",
-                "/usr/bin/python3", "-I", str(SCRIPT), "run"], check=True)
+                "/usr/bin/python3", "-I", str(SCRIPT), "run", *options], check=True)
         wait_for_browser()
     print("Chromium active with existing profile. Verify the Layer1 screen.")
 
